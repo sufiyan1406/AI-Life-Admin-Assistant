@@ -23,7 +23,8 @@ class SupabaseRESTClient:
     def get_all_tasks(self, category: str = None):
         url = f"{self.url}/rest/v1/tasks?select=*&order=created_at.desc"
         if category:
-            url += f"&category=eq.{category}"
+            safe_category = urllib.parse.quote(str(category))
+            url += f"&category=eq.{safe_category}"
         res = requests.get(url, headers=self.headers)
         if not res.ok:
             print(f"Supabase Get Tasks Error: {res.text}")
@@ -31,21 +32,24 @@ class SupabaseRESTClient:
         return res.json()
         
     def complete_task(self, task_id: str):
-        res = requests.patch(f"{self.url}/rest/v1/tasks?id=eq.{task_id}", headers=self.headers, json={"status": "completed"})
+        safe_task_id = urllib.parse.quote(str(task_id))
+        res = requests.patch(f"{self.url}/rest/v1/tasks?id=eq.{safe_task_id}", headers=self.headers, json={"status": "completed"})
         if not res.ok:
             print(f"Supabase Complete Task Error: {res.text}")
         res.raise_for_status()
         return res.json()
  
     def update_task(self, task_id: str, update_data: dict):
-        res = requests.patch(f"{self.url}/rest/v1/tasks?id=eq.{task_id}", headers=self.headers, json=update_data)
+        safe_task_id = urllib.parse.quote(str(task_id))
+        res = requests.patch(f"{self.url}/rest/v1/tasks?id=eq.{safe_task_id}", headers=self.headers, json=update_data)
         if not res.ok:
             print(f"Supabase Update Task Error: {res.text}")
         res.raise_for_status()
         return res.json()
  
     def delete_task(self, task_id: str):
-        res = requests.delete(f"{self.url}/rest/v1/tasks?id=eq.{task_id}", headers=self.headers)
+        safe_task_id = urllib.parse.quote(str(task_id))
+        res = requests.delete(f"{self.url}/rest/v1/tasks?id=eq.{safe_task_id}", headers=self.headers)
         if not res.ok:
             print(f"Supabase Delete Task Error: {res.text}")
         res.raise_for_status()
@@ -60,7 +64,9 @@ class SupabaseRESTClient:
         return res.json()
         
     def check_reminder_sent(self, task_id, interval_type):
-        res = requests.get(f"{self.url}/rest/v1/reminders?task_id=eq.{task_id}&interval_type=eq.{interval_type}&status=eq.sent&select=*", headers=self.headers)
+        safe_task_id = urllib.parse.quote(str(task_id))
+        safe_interval_type = urllib.parse.quote(str(interval_type))
+        res = requests.get(f"{self.url}/rest/v1/reminders?task_id=eq.{safe_task_id}&interval_type=eq.{safe_interval_type}&status=eq.sent&select=*", headers=self.headers)
         res.raise_for_status()
         return res.json()
         
