@@ -1,0 +1,4 @@
+## 2025-02-14 - PostgREST Parameter Injection Vulnerability
+**Vulnerability:** PostgREST parameter injection (the REST equivalent of SQL injection in Supabase). User inputs, such as `task_id` and `category`, were unsafely concatenated into REST URLs sent to the Supabase backend.
+**Learning:** This concatenation pattern (e.g. `url += f"&category=eq.{category}"`) allows attackers to inject additional arbitrary query parameters (e.g. `123&status=eq.pending`) bypassing filters or modifying unintended rows in the backend Supabase PostgreSQL database. Modern ORMs and REST clients using parameters must handle encoding properly.
+**Prevention:** Never use string concatenation to build HTTP request URL parameters when passing user inputs. Instead, securely pass user variables via the `params` argument (a dictionary) when using the Python `requests` library. This ensures that the library correctly URL-encodes user inputs, neutralizing injection vectors.
