@@ -1,0 +1,4 @@
+## 2025-06-11 - HTTP Parameter Injection in Supabase REST API Client
+**Vulnerability:** The backend `SupabaseRESTClient` in `backend/services/db.py` constructed Supabase REST API URLs via string formatting using unsanitized user input (`task_id`, `category`, `interval_type`). This created an HTTP parameter injection vulnerability where attackers could inject unexpected query parameters (e.g. `&status=eq.pending` inside a `task_id`).
+**Learning:** Even when interacting with trusted backend databases via REST instead of SQL, directly interpolating raw strings into query parameters can lead to unintended API behavior equivalent to SQL injection.
+**Prevention:** Always URL-encode user-supplied variables using `urllib.parse.quote()` before inserting them into URL strings, or use a robust HTTP client/params dictionary that automatically handles query parameter encoding.
