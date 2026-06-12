@@ -1,0 +1,4 @@
+## 2024-05-18 - HTTP Parameter Injection via REST API Interpolation
+**Vulnerability:** User-controlled strings (`category`, `task_id`, `interval_type`) were concatenated directly into Supabase REST API URLs without URL encoding. This created an HTTP parameter injection vulnerability, potentially allowing attackers to modify the query structure (e.g., bypassing filters or manipulating other fields).
+**Learning:** Even when interacting with trusted backends or REST APIs (like PostgREST via Supabase), all user-provided data incorporated into URLs must be correctly encoded to prevent logical injection and unauthorized access to data.
+**Prevention:** Always use URL-encoding (e.g., `urllib.parse.quote()`) when injecting variables into URL query parameters or paths, or leverage a dedicated query builder/HTTP client library that automatically handles parameter encoding.
