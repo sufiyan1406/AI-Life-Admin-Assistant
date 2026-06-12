@@ -21,46 +21,55 @@ class SupabaseRESTClient:
         return res.json()
         
     def get_all_tasks(self, category: str = None):
-        url = f"{self.url}/rest/v1/tasks?select=*&order=created_at.desc"
+        params = {"select": "*", "order": "created_at.desc"}
         if category:
-            url += f"&category=eq.{category}"
-        res = requests.get(url, headers=self.headers)
+            params["category"] = f"eq.{category}"
+        res = requests.get(f"{self.url}/rest/v1/tasks", headers=self.headers, params=params)
         if not res.ok:
             print(f"Supabase Get Tasks Error: {res.text}")
         res.raise_for_status()
         return res.json()
         
     def complete_task(self, task_id: str):
-        res = requests.patch(f"{self.url}/rest/v1/tasks?id=eq.{task_id}", headers=self.headers, json={"status": "completed"})
+        params = {"id": f"eq.{task_id}"}
+        res = requests.patch(f"{self.url}/rest/v1/tasks", headers=self.headers, params=params, json={"status": "completed"})
         if not res.ok:
             print(f"Supabase Complete Task Error: {res.text}")
         res.raise_for_status()
         return res.json()
  
     def update_task(self, task_id: str, update_data: dict):
-        res = requests.patch(f"{self.url}/rest/v1/tasks?id=eq.{task_id}", headers=self.headers, json=update_data)
+        params = {"id": f"eq.{task_id}"}
+        res = requests.patch(f"{self.url}/rest/v1/tasks", headers=self.headers, params=params, json=update_data)
         if not res.ok:
             print(f"Supabase Update Task Error: {res.text}")
         res.raise_for_status()
         return res.json()
  
     def delete_task(self, task_id: str):
-        res = requests.delete(f"{self.url}/rest/v1/tasks?id=eq.{task_id}", headers=self.headers)
+        params = {"id": f"eq.{task_id}"}
+        res = requests.delete(f"{self.url}/rest/v1/tasks", headers=self.headers, params=params)
         if not res.ok:
             print(f"Supabase Delete Task Error: {res.text}")
         res.raise_for_status()
         return res.json()
         
     def get_pending_tasks_with_deadlines(self):
-        url = f"{self.url}/rest/v1/tasks?status=eq.pending&deadline=not.is.null&select=*"
-        res = requests.get(url, headers=self.headers)
+        params = {"status": "eq.pending", "deadline": "not.is.null", "select": "*"}
+        res = requests.get(f"{self.url}/rest/v1/tasks", headers=self.headers, params=params)
         if not res.ok:
             print(f"Supabase Tasks with Deadlines Error: {res.text}")
         res.raise_for_status()
         return res.json()
         
     def check_reminder_sent(self, task_id, interval_type):
-        res = requests.get(f"{self.url}/rest/v1/reminders?task_id=eq.{task_id}&interval_type=eq.{interval_type}&status=eq.sent&select=*", headers=self.headers)
+        params = {
+            "task_id": f"eq.{task_id}",
+            "interval_type": f"eq.{interval_type}",
+            "status": "eq.sent",
+            "select": "*"
+        }
+        res = requests.get(f"{self.url}/rest/v1/reminders", headers=self.headers, params=params)
         res.raise_for_status()
         return res.json()
         
