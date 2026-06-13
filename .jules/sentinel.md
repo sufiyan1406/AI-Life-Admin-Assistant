@@ -1,0 +1,4 @@
+## 2024-05-18 - [HTTP Parameter Injection in API Client]
+**Vulnerability:** Supabase REST API requests in `backend/services/db.py` constructed query parameters via manual string concatenation (e.g., f"{self.url}/rest/v1/tasks?id=eq.{task_id}"). If `task_id` or `category` contains malicious input (like `&status=eq.completed`), it allows an attacker to inject arbitrary API query parameters.
+**Learning:** Using Python's `requests` library and f-strings to build URLs with query parameters is dangerous, similar to SQL injection, but for HTTP parameters. The `requests` library exposes a `params` argument specifically to automatically encode these values correctly.
+**Prevention:** Always use the `requests` library's `params` keyword argument to safely URL-encode query parameters instead of building strings manually.
