@@ -1,0 +1,4 @@
+## 2024-05-18 - Fix HTTP Parameter Injection in Supabase REST API Calls
+ **Vulnerability:** The SupabaseRESTClient constructed API URLs by formatting variables directly into the query string (e.g., `f"{url}?id=eq.{task_id}"`). This allowed for HTTP parameter injection if an attacker supplied a crafted `task_id` containing `&`, letting them modify the query logic (e.g., overriding `select` or `status` filters).
+ **Learning:** When interacting with the Supabase REST API (PostgREST) via the Python `requests` library, user-supplied input should never be interpolated directly into the URL string.
+ **Prevention:** Always pass query parameters using the `requests` library's `params` keyword argument (e.g., `params={"id": f"eq.{task_id}"}`), which automatically and safely handles URL encoding of parameters.
